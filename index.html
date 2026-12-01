@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaScript zināšanu pārbaude</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE: rūtiņu burtnīca — mierīgs, skolas darba noskaņojums
+   IDEA: kontroldarbs burtnīcā: rūtiņu papīrs, sarkana malu līnija, zila tinte, dzeltens marķieris
+   PICTURE: katrs jautājums kā uzlīmēta lapiņa ar kodu uz tumšas „tāfeles” plāksnītes
+   COLOUR and TYPE: papīrs #fbfbf7, tinte #1f3fbf, sarkanā mala #e5484d, marķieris #ffe45c; Patrick Hand virsrakstiem + Nunito tekstam + JetBrains Mono kodam
+   LAYOUT: viena kolonna līdz 780px uz rūtiņu fona, malu līnija pa kreisi, jautājumi pa tēmām */
+:root{color-scheme:light dark;
+ --paper:light-dark(#fbfbf7,#14213d);--grid:light-dark(#d6e4f5,#22335a);--ink:light-dark(#1b2540,#eef2ff);--pen:light-dark(#1f3fbf,#9fb4ff);
+ --soft:light-dark(#55607a,#b6c0dc);--card:light-dark(#ffffff,#1b2b4d);--line:light-dark(#c9d6ea,#33466f);--red:light-dark(#e5484d,#ff7b80);
+ --hl:#ffe45c;--ok:light-dark(#1d7f45,#5fdc93);--bad:light-dark(#d1283b,#ff7b80);--board:#203a2f;--chalk:#eef6ea}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip;background:var(--paper);
+ background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:780px;margin:0 auto;position:relative;padding-left:clamp(18px,4vw,40px)}
+.wrap::before{content:"";position:absolute;left:0;top:-80px;bottom:-80px;width:2px;background:var(--red);opacity:.75}
+h1,h2,h3{font-family:"Patrick Hand",Nunito,cursive;font-weight:400;line-height:1.05;text-wrap:balance;margin:0;color:var(--pen)}
+h1{font-size:clamp(38px,7vw,58px)}
+h1 mark{background:linear-gradient(transparent 55%,var(--hl) 55%,var(--hl) 90%,transparent 90%);color:inherit;padding:0 4px}
+h2{font-size:clamp(26px,4.5vw,32px)}
+p{margin:.6em 0}.muted{color:var(--soft)}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{background:light-dark(#eef3fb,#243860);border-radius:5px;padding:1px 6px;font-size:.88em;overflow-wrap:anywhere}
+.console{background:var(--board);color:var(--chalk);border-radius:8px;padding:14px 18px;font:15px/1.65 "JetBrains Mono",monospace;overflow-x:auto;margin:12px 0 14px;border:6px solid #8a6a43;box-shadow:inset 0 0 24px rgba(0,0,0,.35)}
+.console pre{margin:0;white-space:pre-wrap;font:inherit}
+.topics{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.chip{background:var(--hl);color:#1b2540;padding:4px 12px;font-size:15px;font-weight:700;transform:rotate(-1deg);border-radius:3px}
+.chip:nth-child(even){transform:rotate(1deg)}
+.who{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:16px;margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;box-shadow:0 2px 0 var(--line)}
+label.f{display:block;font-weight:700;margin-bottom:4px;color:var(--soft);font-size:15px}
+input[type=text]{width:100%;font:20px "Patrick Hand",Nunito,sans-serif;color:var(--pen);padding:8px 4px;border:0;border-bottom:2px solid var(--pen);background:transparent;min-height:48px;border-radius:0}
+input[type=text]:focus{outline:none;border-bottom-color:var(--red);background:light-dark(#fffbe0,#22335a)}
+input.code{font:17px "JetBrains Mono",monospace;max-width:320px}
+.sticky{position:sticky;top:0;z-index:3;background:var(--paper);padding:10px 0;border-bottom:2px dashed var(--line);display:flex;align-items:center;gap:14px;font-size:15px;font-weight:700;margin-top:24px}
+.bar{flex:1;height:10px;background:var(--card);border:1px solid var(--line);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--hl);transition:width .25s}
+.sec{margin:38px 0 4px;font-size:clamp(26px,4.5vw,32px)}
+.qc{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px;margin:16px 0;position:relative;box-shadow:0 3px 0 var(--line)}
+.qc::after{content:"";position:absolute;top:-9px;left:50%;width:70px;height:18px;margin-left:-35px;background:light-dark(rgba(255,228,92,.7),rgba(255,228,92,.45));transform:rotate(-2deg)}
+.qc.ok{box-shadow:0 3px 0 var(--line),inset 6px 0 0 var(--ok)}.qc.x{box-shadow:0 3px 0 var(--line),inset 6px 0 0 var(--bad)}
+.q{font-size:18px;font-weight:700;margin:0}
+.q .n{font-family:"Patrick Hand",cursive;font-size:26px;color:var(--red);margin-right:8px;font-weight:400}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:center;font-size:16px;border:2px solid var(--line);border-radius:6px;padding:10px 12px;cursor:pointer;min-height:48px;background:var(--paper)}
+.opt input{width:20px;height:20px;accent-color:var(--pen);flex:none;margin:0}
+.opt:has(input:checked){border-color:var(--pen);background:light-dark(#eef1ff,#243860)}
+.opt:has(input:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+.opt.right{border-color:var(--ok);background:light-dark(#eaf8ef,#1d3b33)}
+.fb{margin-top:14px;padding:12px 14px;border-left:3px solid var(--red);background:light-dark(#fff7f7,#2a2748);font-size:16px}
+.fb .st{font-family:"Patrick Hand",cursive;font-size:24px;color:var(--ok)}.qc.x .fb .st{color:var(--bad)}
+.btn{font:700 17px Nunito,sans-serif;min-height:50px;padding:0 26px;border-radius:6px;border:2px solid var(--pen);background:var(--pen);color:light-dark(#fff,#14213d);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none;box-shadow:0 4px 0 light-dark(#122a8f,#6f86d9);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 light-dark(#122a8f,#6f86d9)}
+.btn.ghost{background:var(--card);color:var(--pen)}
+.btn:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+#send{font-size:20px;padding:0 40px}
+.foot{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:28px}
+.warn{color:var(--bad);font-weight:700}
+.res{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:24px;margin:24px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;box-shadow:0 3px 0 var(--line)}
+.big{font:400 clamp(64px,13vw,104px)/1 "Patrick Hand",cursive;color:var(--red);border:4px solid var(--red);border-radius:50%;padding:14px 22px;transform:rotate(-6deg)}
+.res h2{color:var(--ink)}
+.res p{margin:.3em 0}
+table{width:100%;border-collapse:collapse;margin-top:14px;background:var(--card);border:1px solid var(--line)}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--pen);border-bottom:2px solid var(--pen)}
+td.pt{text-align:center;font-weight:800}td.good{color:var(--ok)}td.bad{color:var(--bad)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.btn,.bar i{transition:none}}
+@media(max-width:600px){.res,.who{grid-template-columns:1fr}.big{justify-self:start}.console{font-size:14px}.q{font-size:17px}table{font-size:13px}th,td{padding:7px 5px}.wrap{padding-left:16px}}
+</style>
+</head>
+<body>
+<main class="band"><div class="wrap">
+  <p class="muted" style="margin:0 0 8px">Programmēšana · 9. klase</p>
+  <h1>Zināšanu pārbaude: <mark>JavaScript</mark> pamati</h1>
+  <div class="topics"><span class="chip">Poga un izvade pēc id</span><span class="chip">Ievades lauks</span><span class="chip">Aritmētiskās darbības</span><span class="chip">Math funkcijas</span><span class="chip">Gadījuma skaitļi</span></div>
+  <p>20 jautājumi. Dažos jāizvēlas viena pareizā atbilde, dažos jāieraksta atbilde. Kad viss aizpildīts, spied <b>Pārbaudīt</b> lapas apakšā. Tu redzēsi pareizās un nepareizās atbildes, rezultāts tiks nosūtīts skolotājai, un tu saņemsi PDF failu ar saviem rezultātiem.</p>
+
+  <div class="who">
+    <div><label class="f" for="nm">Vārds un uzvārds</label><input type="text" id="nm" autocomplete="name" placeholder="Piem., Anna Bērziņa"></div>
+    <div><label class="f" for="kl">Klase</label><input type="text" id="kl" autocomplete="off" placeholder="Piem., 9.a"></div>
+  </div>
+
+  <div id="res" hidden></div>
+
+  <div class="sticky" id="stk"><span id="cnt"></span><div class="bar"><i id="barI"></i></div></div>
+
+  <form id="quiz" novalidate></form>
+  <div class="foot">
+    <button class="btn" id="send" type="button">Pārbaudīt</button>
+    <button class="btn ghost" id="again" type="button" hidden>Pildīt vēlreiz</button>
+    <span id="msg" class="warn" role="status"></span>
+  </div>
+  <div id="key" hidden></div>
+</div></main>
+
+<script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/pdfmake.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/vfs_fonts.js"></script>
+<script>
+{
+const TEST='JavaScript pamati: zināšanu pārbaude';
+const TEACHER='tlukjanova78@gmail.com';
+const T1='Poga un izvade pēc identifikatora',T2='Ievades lauks',T3='Aritmētiskās darbības',T4='Matemātiskās funkcijas (Math)',T5='Gadījuma skaitļi';
+// t: 'c' = izvēle (a = pareizā varianta indekss), 'i' = ievade (a = pieņemamās atbildes); d = īss apraksts e-pastam un PDF
+const Q=[
+{tp:T1,d:'Atribūts onclick',t:'c',q:'Kurš atribūts sasaista pogu ar JavaScript funkciju, kas izpildās pēc klikšķa?',o:['id','onclick','type','placeholder'],a:1,e:'<code>onclick="izvadit()"</code> — nospiežot pogu, tiek izsaukta funkcija <code>izvadit()</code>.'},
+{tp:T1,d:'getElementById(...).innerHTML',t:'c',q:'Ko dara šī rinda?',c:'document.getElementById("teksts").innerHTML = "Python";',o:['Izveido jaunu elementu ar id="teksts"','Atrod elementu ar id="teksts" un aizstāj tā saturu ar "Python"','Nolasa, ko lietotājs ievadījis laukā "teksts"','Izdzēš elementu ar id="teksts"'],a:1,e:'<code>getElementById("teksts")</code> atrod elementu, <code>.innerHTML</code> nomaina tā iekšējo saturu.'},
+{tp:T1,d:'Identifikators (id) ir unikāls',t:'c',q:'Kurš apgalvojums par identifikatoru (<code>id</code>) ir pareizs?',o:['Vienu id var dot vairākiem elementiem','Identifikators vienā HTML dokumentā drīkst būt tikai vienam elementam','id var piešķirt tikai pogām','id ir obligāts katram elementam'],a:1,e:'Katram elementam savs id — tas vienā dokumentā ir unikāls, lai JavaScript varētu atrast tieši šo elementu.'},
+{tp:T1,d:'Teksts pēc pogas nospiešanas',t:'i',q:'Kāds teksts būs rindkopā pēc pogas nospiešanas?',c:'<p id="teksts">Sveiki!</p>\n<button onclick="mainit()">OK</button>\n\nfunction mainit() {\n  document.getElementById("teksts").innerHTML = "Labrīt!";\n}',a:['Labrīt!','Labrīt'],e:'Funkcija <code>mainit()</code> aizstāj rindkopas saturu "Sveiki!" ar "Labrīt!".'},
+{tp:T2,d:'Īpašība .value',t:'c',q:'Ar kuru īpašību nolasa to, ko lietotājs ievadījis ievades laukā?',o:['.innerHTML','.value','.placeholder','.type'],a:1,e:'<code>.value</code> nolasa ievadīto, piemēram, <code>document.getElementById("vards").value</code>.'},
+{tp:T2,d:'Atribūts placeholder',t:'c',q:'Ko nosaka atribūts <code>placeholder</code>?',o:['Ievades lauka tipu','Pelēku paskaidrojošo tekstu laukā, kas redzams pirms ievades','Lauka identifikatoru','Teksta krāsu laukā'],a:1,e:'<code>placeholder</code> — pelēks teksts laukā, kas pazūd, kad lietotājs sāk rakstīt.'},
+{tp:T2,d:'Paroles lauka tips',t:'c',q:'Kurš ievades lauks paredzēts parolei (ievadītie simboli netiek rādīti)?',o:['<input type="text">','<input type="password">','<input type="email">','<input type="number">'],a:1,e:'<code>type="password"</code> paslēpj ievadītos simbolus.'},
+{tp:T2,d:'Izvade no ievades lauka',t:'i',q:'Lietotājs ievades laukā ieraksta <b>Anna</b> un nospiež pogu. Kāds teksts parādīsies rindkopā?',c:'<input type="text" id="vards">\n<button onclick="izpildit()">Sveikt</button>\n<p id="sv"></p>\n\nfunction izpildit() {\n  let v = document.getElementById("vards").value;\n  document.getElementById("sv").innerHTML = "Sveika, " + v + "!";\n}',a:['Sveika, Anna!','Sveika, Anna'],e:'<code>.value</code> nolasa "Anna", un rindkopā tiek ierakstīts "Sveika, " + "Anna" + "!".'},
+{tp:T3,d:'Darbību secība: 2 + 10 / 2 * 3',t:'i',q:'Kāda vērtība tiks piešķirta mainīgajam <code>x</code>?',c:'let x = 2 + 10 / 2 * 3;',a:['17'],e:'Dalīšana un reizināšana no kreisās uz labo: 10 / 2 = 5, 5 * 3 = 15, tad 2 + 15 = 17.'},
+{tp:T3,d:'Darbību secība ar iekavām un pakāpi',t:'i',q:'Kāda vērtība tiks piešķirta mainīgajam <code>rez</code>?',c:'let rez = (2 + 4) ** 2 - 4 / 2;',a:['34'],e:'Iekavas: 6, pakāpe: 36, dalīšana: 4 / 2 = 2, tad 36 − 2 = 34.'},
+{tp:T3,d:'Dalīšanas atlikums 17 % 5',t:'i',q:'Kāda vērtība tiks piešķirta mainīgajam <code>a</code>?',c:'let a = 17 % 5;',a:['2'],e:'17 dalot ar 5 sanāk 3 un atlikums 2.'},
+{tp:T3,d:'.value bez Number() (teksts)',t:'c',q:'Laukos <code>sk1</code> un <code>sk2</code> ievadīts 7 un 3. Kāds būs rezultāts?',c:'let a = document.getElementById("sk1").value;\nlet b = document.getElementById("sk2").value;\nlet sum = a + b;',o:['10','73','4','Kļūda'],a:1,e:'Ievadītā vērtība vienmēr ir teksts, tāpēc "7" + "3" = "73". Lai saskaitītu, jālieto <code>Number()</code>.'},
+{tp:T4,d:'Math.sqrt(64) + Math.pow(2, 3)',t:'i',q:'Kāda vērtība tiks piešķirta mainīgajam <code>y</code>?',c:'let y = Math.sqrt(64) + Math.pow(2, 3);',a:['16'],e:'√64 = 8, 2³ = 8, tātad y = 16.'},
+{tp:T4,d:'Math.round(4.5)',t:'c',q:'Kāds būs rezultāts?',c:'Math.round(4.5)',o:['4','4.5','5','45'],a:2,e:'<code>Math.round()</code> noapaļo līdz tuvākajam veselajam; .5 noapaļo uz augšu: 5.'},
+{tp:T4,d:'Math.abs(-9) * 2',t:'i',q:'Kāda vērtība tiks piešķirta mainīgajam <code>z</code>?',c:'let z = Math.abs(-9) * 2;',a:['18'],e:'|−9| = 9, 9 * 2 = 18.'},
+{tp:T4,d:'Konstante Math.PI',t:'c',q:'Kā JavaScript iegūst skaitļa π vērtību?',o:['Math.PI()','Math.PI','Math.pi','PI'],a:1,e:'<code>Math.PI</code> ir konstante (bez iekavām), rakstīta ar lielajiem burtiem.'},
+{tp:T5,d:'Math.random() intervāls',t:'c',q:'Kādu skaitli atgriež <code>Math.random()</code>?',o:['Veselu skaitli no 0 līdz 10','Reālu (decimāl)skaitli no intervāla [0; 1)','Reālu skaitli no intervāla [0; 1]','Vienmēr 0 vai 1'],a:1,e:'<code>Math.random()</code> atgriež nejaušu reālu skaitli no 0 (ieskaitot) līdz 1 (neieskaitot).'},
+{tp:T5,d:'Math.floor() nozīme',t:'c',q:'Ko dara <code>Math.floor()</code>?',o:['Noapaļo skaitli uz leju līdz veselam skaitlim','Noapaļo līdz tuvākajam veselajam','Noapaļo uz augšu','Ģenerē gadījuma skaitli'],a:0,e:'<code>Math.floor()</code> noapaļo uz leju, piemēram, 4.9 → 4. To lieto kopā ar <code>Math.random()</code>, lai iegūtu veselus skaitļus.'},
+{tp:T5,d:'Math.floor(Math.random()*6 + 5) intervāls',t:'c',q:'Kādus skaitļus var iegūt ar šo izteiksmi?',c:'Math.floor(Math.random() * 6 + 5)',o:['Veselus skaitļus no 0 līdz 6','Veselus skaitļus no 5 līdz 10','Veselus skaitļus no 5 līdz 11','Veselus skaitļus no 6 līdz 11'],a:1,e:'Intervāls [5; 11), tātad veseli skaitļi no 5 līdz 10. Formula: <code>Math.random() * a + b</code> dod [b; a+b).'},
+{tp:T5,d:'Tukšums: X no intervāla [0; 15)',t:'i',q:'Kāds skaitlis jāieraksta tukšuma vietā, lai iegūtu veselu skaitli no intervāla [0; 15)?',c:'let X = Math.floor(Math.random() * ____);',a:['15'],e:'<code>Math.floor(Math.random() * 15)</code> dod veselus skaitļus no 0 līdz 14, t. i., [0; 15).'}
+];
+const TOPICS=[T1,T2,T3,T4,T5];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const norm=s=>String(s??'').trim().toLowerCase().replace(/^["'`]+|["'`]+$/g,'').replace(/,/g,'.').replace(/\s+/g,'');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const isCode=s=>/^[\x20-\x7e]+$/.test(s)&&(!/\s/.test(s)||/[(<=]/.test(s));
+let done=false,confirmLeft=false;
+
+function build(){
+  let last='';
+  $('quiz').innerHTML=Q.map((q,i)=>{
+    let h=q.tp!==last?`<h2 class="sec">${q.tp}</h2>`:'';last=q.tp;
+    h+=`<div class="qc" id="q${i}"><p class="q"><span class="n">${i+1}.</span>${q.q}</p>`+(q.c?`<div class="console"><pre>${esc(q.c)}</pre></div>`:'<div style="height:12px"></div>');
+    if(q.t==='c')h+=`<div class="opts" role="radiogroup">`+shuffle(q.o.map((_,k)=>k)).map(k=>`<label class="opt" data-k="${k}"><input type="radio" name="a${i}" value="${k}"><span${isCode(q.o[k])?' class="mono"':''}>${esc(q.o[k])}</span></label>`).join('')+`</div>`;
+    else h+=`<label class="f" for="a${i}">Tava atbilde</label><input type="text" class="code" id="a${i}" autocomplete="off">`;
+    return h+`<div class="fb" hidden></div></div>`;
+  }).join('');
+  prog();
+}
+const val=i=>{const q=Q[i];if(q.t==='c'){const r=document.querySelector(`input[name=a${i}]:checked`);return r?+r.value:null}const v=$('a'+i).value.trim();return v||null};
+const right=q=>q.t==='c'?q.o[q.a]:q.a[0];
+const ok=i=>{const v=val(i),q=Q[i];if(v==null)return false;return q.t==='c'?v===q.a:q.a.map(norm).includes(norm(v))};
+const yourTxt=i=>{const v=val(i),q=Q[i];return v==null?'—':(q.t==='c'?q.o[v]:v)};
+function prog(){const n=Q.filter((_,i)=>val(i)!=null).length;$('cnt').textContent=`Atbildēti ${n} no ${Q.length}`;$('barI').style.width=n/Q.length*100+'%'}
+$('quiz').addEventListener('input',prog);
+$('quiz').addEventListener('change',prog);
+$('quiz').addEventListener('submit',e=>e.preventDefault());
+
+$('send').addEventListener('click',()=>{
+  if(done)return;
+  if(!$('nm').value.trim()){$('msg').textContent='Ieraksti savu vārdu un uzvārdu lapas augšā.';$('nm').focus();return}
+  if(!$('kl').value.trim()){$('msg').textContent='Ieraksti savu klasi lapas augšā.';$('kl').focus();return}
+  const left=Q.filter((_,i)=>val(i)==null).length;
+  if(left&&!confirmLeft){confirmLeft=true;$('msg').textContent=`Neatbildēti jautājumi: ${left}. Spied „Pārbaudīt” vēlreiz, ja tomēr vēlies iesniegt.`;return}
+  grade();
+});
+
+function grade(){
+  done=true;$('msg').textContent='';
+  const r=Q.map((_,i)=>ok(i)),pts=r.filter(Boolean).length,pct=Math.round(pts/Q.length*100);
+  const part=tp=>{const ix=Q.map((q,i)=>q.tp===tp?i:-1).filter(i=>i>=0);return `${ix.filter(i=>r[i]).length} no ${ix.length}`};
+  Q.forEach((q,i)=>{
+    const box=$('q'+i),fb=box.querySelector('.fb');
+    box.classList.add(r[i]?'ok':'x');
+    box.querySelectorAll('input').forEach(x=>x.disabled=true);
+    if(q.t==='c')box.querySelector(`.opt[data-k="${q.a}"]`).classList.add('right');
+    fb.innerHTML=`<span class="st">${r[i]?'Pareizi':'Nepareizi'}</span><br>Tava atbilde: <code>${esc(yourTxt(i))}</code><br><b>Pareizā atbilde: <code>${esc(right(q))}</code></b><br><span class="muted">${q.e}</span>`;
+    fb.hidden=false;
+  });
+  const msg=pct>=90?'Izcili!':pct>=70?'Labi padarīts!':pct>=50?'Pamatus tu zini — pārskati kļūdas.':'Vēlreiz pārskati prezentācijas.';
+  const when=new Date().toLocaleString('lv-LV',{dateStyle:'medium',timeStyle:'short'});
+  const nm=$('nm').value.trim(),kl=$('kl').value.trim();
+  $('nm').disabled=true;$('kl').disabled=true;
+  const body=`${TEST} – rezultāts\n\nSkolēns: ${nm}\nKlase: ${kl}\nDatums: ${when}\nKopā: ${pts} / ${Q.length} punkti (${pct}%)\n\nNr. | Uzdevums | Skolēna atbilde | Punkti\n`+
+    Q.map((q,i)=>`${i+1}. | ${q.d} | ${yourTxt(i)} | ${r[i]?1:0}/1`).join('\n')+`\n\nKopā: ${pts} / ${Q.length}`;
+  const subj=`JS pārbaude: ${nm}, ${kl} – ${pts}/${Q.length}`;
+  const gm='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(TEACHER)+'&su='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
+  const mt='mailto:'+TEACHER+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
+  $('res').innerHTML=`<div class="res"><div class="big">${pts}/${Q.length}</div><div><p class="muted">${esc(nm)} · ${esc(kl)} · ${esc(when)}</p><h2>${pct}% · ${msg}</h2><p>`+TOPICS.map(t=>`${t}: ${part(t)} pareizi`).join('<br>')+`</p></div></div>
+  <div class="qc" ><p class="q">Tavs rezultāts PDF failā</p><p id="pdfm" class="muted">Gatavo PDF…</p><div class="foot" style="margin-top:8px"><button class="btn" type="button" id="pdfb">Lejupielādēt PDF</button></div></div>
+  <div class="qc" ><p class="q" id="sst">Sūta rezultātu skolotājai…</p>
+  <div id="fbk" hidden><p>Automātiski nosūtīt neizdevās. Spied pogu — atvērsies jau aizpildīts e-pasts. Tad spied <b>Sūtīt</b>.</p>
+  <div class="foot" style="margin-top:12px"><a class="btn" href="${esc(gm)}" target="_blank" rel="noopener">Sūtīt ar Gmail</a><a class="btn ghost" href="${esc(mt)}">Cita e-pasta programma</a><button class="btn ghost" type="button" id="cp">Kopēt rezultātu</button></div>
+  <p class="muted" style="font-size:14px">Ja pogas nedarbojas, nokopē rezultātu un nosūti to uz <b>${TEACHER}</b>.</p><span id="cpm" class="muted" role="status"></span></div></div>`;
+
+  // 1) Automātiska nosūtīšana skolotājai (FormSubmit; strādā, kad lapa publicēta, piem., GitHub Pages)
+  const data={_subject:subj,_template:'table',_captcha:'false','Skolēns':nm,'Klase':kl,'Datums':when,'Kopā':`${pts} / ${Q.length} (${pct}%)`};
+  Q.forEach((q,i)=>{data[`${String(i+1).padStart(2,'0')}. ${q.d}`]=`${r[i]?1:0}/1 · atbilde: ${yourTxt(i)}`});
+  fetch('https://formsubmit.co/ajax/'+TEACHER,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)})
+    .then(res=>res.json().then(j=>{if(!res.ok||String(j.success)!=='true')throw new Error(j.message||'kļūda')}))
+    .then(()=>{$('sst').textContent='✓ Rezultāts nosūtīts skolotājai.'})
+    .catch(()=>{$('sst').textContent='Nosūti rezultātu skolotājai';$('fbk').hidden=false});
+
+  // 2) PDF ar rezultātu tabulu (pdfmake; Roboto fonts atbalsta latviešu burtus)
+  const pdfName=('JS_parbaude_'+nm+'_'+kl).replace(/[^\p{L}\p{N}]+/gu,'_')+'.pdf';
+  const makePdf=()=>{
+    if(!window.pdfMake){$('pdfm').textContent='PDF neizdevās izveidot — pārbaudi interneta savienojumu un spied pogu vēlreiz.';return}
+    const H=t=>({text:t,bold:true,fillColor:'#06222e',color:'#ffffff'});
+    const rows=[[H('Nr.'),H('Uzdevums'),H('Skolēna atbilde'),H('Pareizā atbilde'),{...H('Iegūtie punkti'),alignment:'center'}]];
+    Q.forEach((q,i)=>rows.push([`${i+1}.`,q.d,String(yourTxt(i)),String(right(q)),{text:`${r[i]?1:0}`,alignment:'center',bold:true,color:r[i]?'#0b7a4b':'#c4124f'}]));
+    rows.push([{text:'Kopā',bold:true,colSpan:4,alignment:'right',fillColor:'#dff1f7'},{},{},{},{text:`${pts} / ${Q.length}`,bold:true,alignment:'center',fillColor:'#dff1f7'}]);
+    const dd={pageSize:'A4',pageMargins:[36,40,36,40],defaultStyle:{font:'Roboto',fontSize:9.5},
+      content:[
+        {text:TEST,fontSize:16,bold:true,margin:[0,0,0,10]},
+        {columns:[{text:[{text:'Skolēns: ',bold:true},nm]},{text:[{text:'Klase: ',bold:true},kl]},{text:[{text:'Datums: ',bold:true},when]}],margin:[0,0,0,12]},
+        {table:{headerRows:1,widths:[22,'*',110,110,48],body:rows},layout:{hLineColor:'#b7d9e5',vLineColor:'#b7d9e5',paddingTop:()=>4,paddingBottom:()=>4}},
+        {text:[{text:'Kopējais punktu skaits: ',bold:true},`${pts} no ${Q.length} (${pct}%)`],fontSize:13,margin:[0,14,0,0]}
+      ]};
+    try{pdfMake.createPdf(dd).download(pdfName);$('pdfm').textContent=`PDF fails „${pdfName}” lejupielādēts. Ja tas neparādījās, spied pogu.`}
+    catch(e){$('pdfm').textContent='PDF neizdevās izveidot. Spied pogu vēlreiz.'}
+  };
+  $('pdfb').addEventListener('click',makePdf);
+  makePdf();
+  $('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(body);$('cpm').textContent='Nokopēts!'}catch(e){$('cpm').textContent='Neizdevās nokopēt — iezīmē tabulu lapas beigās un nokopē to.'}});
+
+  // 3) Tabula lapas beigās
+  $('key').innerHTML=`<h2 style="margin-top:34px">Rezultātu tabula</h2><table><thead><tr><th>Nr.</th><th>Uzdevums</th><th>Pareizā atbilde</th><th style="text-align:center">Punkti</th></tr></thead><tbody>`+
+    Q.map((q,i)=>`<tr><td>${i+1}.</td><td>${esc(q.d)}</td><td><code>${esc(right(q))}</code></td><td class="pt ${r[i]?'good':'bad'}">${r[i]?1:0}</td></tr>`).join('')+
+    `<tr><td></td><td colspan="2"><b>Kopā</b></td><td class="pt">${pts} / ${Q.length}</td></tr></tbody></table>`;
+  $('key').hidden=false;
+  $('res').hidden=false;$('stk').hidden=true;$('send').hidden=true;$('again').hidden=false;
+  $('res').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('again').addEventListener('click',()=>{
+  done=false;confirmLeft=false;$('nm').disabled=false;$('kl').disabled=false;$('res').hidden=true;$('key').hidden=true;$('stk').hidden=false;$('send').hidden=false;$('again').hidden=true;build();window.scrollTo({top:0});
+});
+build();
+}
+</script>
+</body>
+</html>
